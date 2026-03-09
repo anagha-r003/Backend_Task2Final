@@ -23,7 +23,7 @@ public class JwtFilter extends OncePerRequestFilter {
     private final UserRepository userRepository;
     private final InvalidatedTokenRepository invalidatedTokenRepository;
 
-    @Override
+    /*@Override
     protected void doFilterInternal(HttpServletRequest req,
                                     HttpServletResponse res,
                                     FilterChain chain)
@@ -61,6 +61,62 @@ public class JwtFilter extends OncePerRequestFilter {
             }
 
         } catch (Exception e) {
+            res.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            return;
+        }
+
+        chain.doFilter(req, res);
+    } */
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest req,
+                                    HttpServletResponse res,
+                                    FilterChain chain)
+            throws ServletException, IOException {
+
+        String header = req.getHeader("Authorization");
+
+        System.out.println("Authorization Header: " + header);
+
+        if (header == null || !header.startsWith("Bearer ")) {
+            System.out.println("No Bearer token found");
+            chain.doFilter(req, res);
+            return;
+        }
+
+        String token = header.substring(7);
+        System.out.println("Extracted Token: " + token);
+
+        try {
+
+            if (invalidatedTokenRepository.existsByToken(token)) {
+                System.out.println("Token is blacklisted");
+                res.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                return;
+            }
+
+            String username = jwtService.extractUsername(token);
+            System.out.println("Username extracted from token: " + username);
+
+            if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+
+                userRepository.findByUsername(username).ifPresent(user -> {
+
+                    System.out.println("User found in DB: " + user.getUsername());
+
+                    UsernamePasswordAuthenticationToken auth =
+                            new UsernamePasswordAuthenticationToken(
+                                    user.getUsername(), null, List.of()
+                            );
+
+                    SecurityContextHolder.getContext().setAuthentication(auth);
+
+                    System.out.println("Authentication set in SecurityContext");
+                });
+            }
+
+        } catch (Exception e) {
+            System.out.println("JWT error: " + e.getMessage());
             res.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             return;
         }

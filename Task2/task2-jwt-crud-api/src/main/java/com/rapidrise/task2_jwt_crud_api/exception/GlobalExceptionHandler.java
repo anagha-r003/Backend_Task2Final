@@ -66,6 +66,27 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(response,HttpStatus.UNAUTHORIZED);
     }
 
+    @ExceptionHandler(TaskNotFoundException.class)
+    public ResponseEntity<ResponseStructure<String>> handleTaskNotFound(TaskNotFoundException ex){
+
+        ResponseStructure<String> response = new ResponseStructure<>();
+        response.setStatus(HttpStatus.NOT_FOUND.value());
+        response.setMessage(ex.getMessage());
+
+        return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(UnauthorizedTaskAccessException.class)
+    public ResponseEntity<ResponseStructure<String>> handleUnauthorizedTaskAccess(
+            UnauthorizedTaskAccessException ex){
+
+        ResponseStructure<String> response = new ResponseStructure<>();
+        response.setStatus(HttpStatus.FORBIDDEN.value());
+        response.setMessage(ex.getMessage());
+
+        return new ResponseEntity<>(response,HttpStatus.FORBIDDEN);
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ResponseStructure<Map<String, String>>> handleValidation(
             MethodArgumentNotValidException ex){
