@@ -104,4 +104,34 @@ public class GlobalExceptionHandler {
 
         return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
     }
+
+    @ExceptionHandler(FileAccessDeniedException.class)
+    public ResponseEntity<ResponseStructure<String>> handleFileAccess(FileAccessDeniedException ex){
+
+        ResponseStructure<String> response = new ResponseStructure<>();
+        response.setStatus(HttpStatus.FORBIDDEN.value());
+        response.setMessage(ex.getMessage());
+
+        return new ResponseEntity<>(response,HttpStatus.FORBIDDEN);
+    }
+
+    @ExceptionHandler(FileNotFoundException.class)
+    public ResponseEntity<ResponseStructure<String>> handleFileNotFound(FileNotFoundException ex){
+
+        ResponseStructure<String> response = new ResponseStructure<>();
+        response.setStatus(HttpStatus.NOT_FOUND.value());
+        response.setMessage(ex.getMessage());
+
+        return new ResponseEntity<>(response, HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(InvalidFileTypeException.class)
+    public ResponseEntity<ResponseStructure<String>> handleInvalidFileType(InvalidFileTypeException ex){
+
+        ResponseStructure<String> response = new ResponseStructure<>();
+        response.setStatus(HttpStatus.BAD_REQUEST.value());
+        response.setMessage(ex.getMessage());
+
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
+    }
 }
